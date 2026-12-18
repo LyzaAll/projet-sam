@@ -102,5 +102,5 @@ Format SAM et FLAG : https://www.samformat.info/sam-format-flag
 
 ## Autrices
 
-- Stacy OBATSA - Développement initial du script Python, analyse des données SAM et identification des reads mal mappés.
-- Lyza ALLAOUI - Corrections et améliorations du script, ajout de la visualisation MAPQ/CIGAR et rédaction du README.
+- Stacy OBATSA 
+- Lyza ALLAOUI 
