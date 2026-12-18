@@ -29,6 +29,8 @@ __licence__ = """This program is free software: you can redistribute it and/or m
 
 import sys
 import os
+import random
+import matplotlib.pyplot as plt
 
 
 ############### FUNCTIONS ###############
@@ -105,6 +107,58 @@ def is_read_pair(sam_line1, sam_line2):
         return True
     else:
         return False
+
+
+#### Get the CIGAR motif (the CIGAR without the numbers) ####
+# Example: 94M1D6M -> MDM, 97M3S -> MS
+
+def get_cigar_motif(cigar):
+
+    motif = ""
+
+    for character in cigar:
+        if not character.isdigit():
+            motif = motif + character
+
+    return motif
+
+
+#### Strip plot of the MAPQ values for each CIGAR motif ####
+
+def plot_mapq_by_cigar(alignments):
+
+    # Dictionary: key = CIGAR motif, value = list of MAPQ values
+    mapq_by_motif = {}
+
+    for sam_line in alignments:
+
+        motif = get_cigar_motif(sam_line[5])
+        mapq = int(sam_line[4])
+
+        if motif not in mapq_by_motif:
+            mapq_by_motif[motif] = []
+
+        mapq_by_motif[motif].append(mapq)
+
+    # One column of points per motif, with a small random shift (jitter)
+    motifs = list(mapq_by_motif.keys())
+
+    for position, motif in enumerate(motifs):
+
+        x_values = []
+
+        for value in mapq_by_motif[motif]:
+            x_values.append(position + random.uniform(-0.3, 0.3))
+
+        plt.scatter(x_values, mapq_by_motif[motif], s=15, alpha=0.4)
+
+    plt.xticks(range(len(motifs)), motifs)
+    plt.xlabel("CIGAR motif")
+    plt.ylabel("MAPQ")
+    plt.title("MAPQ values according to the CIGAR motif")
+    plt.savefig("MAPQ_CIGAR.png")
+
+    print("\nGraph saved in: MAPQ_CIGAR.png")
 
 
 #### Read and analyse the SAM file ####
@@ -200,13 +254,16 @@ def read_sam_file(filename):
     print("Fully mapped + unmapped pairs:", count_full_unmapped_pairs)
     print("Fully mapped + partially mapped pairs:", count_full_partial_pairs)
 
+    return alignments
+
 
 #### Main function ####
 
 def main(filename):
 
     check_file(filename)
-    read_sam_file(filename)
+    alignments = read_sam_file(filename)
+    plot_mapq_by_cigar(alignments)
 
 
 ############### LAUNCH THE SCRIPT ###############
